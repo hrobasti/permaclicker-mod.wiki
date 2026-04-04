@@ -16,16 +16,15 @@ PermaClicker depends on `mods/turtle-lib-mod`.
 ## 2. Tooling requirements
 
 - JDK depends on target Minecraft/matrix (`java_language_version`)
-- current mapping: Java 21 for `1.21.x`, Java 25 for `26.1`
+- current mapping: Java 25 for `26.1.1`
 - source of truth: `config/matrix-targets.json` (`java` field)
-- loader-local Gradle wrappers: `fabric/gradlew` / `fabric/gradlew.bat`, `neoforge/gradlew` / `neoforge/gradlew.bat`
+- use the workspace root wrapper: `./gradlew`
 
 ## 3. Build and test
 
 Use **test tasks** for normal validation/debugging:
 
-- `fabric/gradlew test`
-- `neoforge/gradlew test`
+- `./gradlew testPermaClicker`
 
 If you are inside a monorepo workspace with a root orchestrator, equivalent `-p` root commands are still valid.
 
@@ -79,8 +78,7 @@ Before publishing to GitHub/Modrinth/CurseForge:
 
 1. run all relevant `test` tasks
 2. build loader artifacts (clean-first):
-   - `fabric/gradlew clean build`
-   - `neoforge/gradlew clean build`
+   - `./gradlew releasePermaClicker`
 3. verify generated jars in `dist` and loader `build/libs` outputs
 4. confirm `common` classes are bundled in PermaClicker loader jars when validating release contents
 5. confirm README and wiki reflect current behavior
