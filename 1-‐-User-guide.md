@@ -10,7 +10,7 @@ It is not a server plugin and does not require server-side installation.
 
 - matching Minecraft version for your loader setup
 - Fabric or NeoForge client environment
-- Java runtime matching your target Minecraft version (current mapping: Java 21 for `1.21.x`, Java 25 for `26.1`)
+- Java runtime for the current target baseline (Java 25 for `26.1.1`)
 - both mod files:
   - `permaclicker`
   - `turtle-lib-mod` (required dependency)
