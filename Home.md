@@ -1,3 +1,5 @@
+# PermaClicker Wiki Home
+
 Welcome! This wiki contains the public documentation for PermaClicker.
 
 Choose your path:

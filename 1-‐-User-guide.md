@@ -1,3 +1,5 @@
+# User Guide
+
 This guide is for **end users** of the PermaClicker client mod.
 
 ## 1. What PermaClicker is
@@ -10,7 +12,7 @@ It is not a server plugin and does not require server-side installation.
 
 - matching Minecraft version for your loader setup
 - Fabric or NeoForge client environment
-- Java runtime for the current target baseline (Java 25 for `26.1.1`)
+- Java runtime for the current target baseline (Java 25 for `26.3`)
 - both mod files:
   - `permaclicker`
   - `turtle-lib-mod` (required dependency)
@@ -29,7 +31,9 @@ PermaClicker lets you configure:
 - toggle key
 - overlay enabled / overlay color
 - runtime mode (`Focused` or `Background`)
-- auto-stop timer (`0..9999` minutes)
+- click mode (`Mining` or `Mobs & Animals`)
+- attack buffer (`0..20` ticks, default `2`) — only used in `Mobs & Animals` mode
+- auto-stop timer (`0..9999` minutes) — counts down only on successful mining ticks (in `Mobs & Animals` mode: on every active tick, including ticks spent waiting for the cooldown or a target), not wall-clock time. If PermaClicker is currently suppressed (e.g. Focused mode while the window is unfocused), the on-screen countdown freezes instead of continuing to elapse.
 - movement lock while active
 - update check enabled
 - update channel (Stable / Beta / Alpha)
@@ -42,6 +46,20 @@ PermaClicker lets you configure:
 - **Background**
   - PermaClicker may continue while unfocused/minimized (depending on config).
   - While active, pause-opening via `ESC` is blocked to prevent runtime interruption.
+  - Opening PermaClicker's own config screen (`u`) is also blocked while Background mode is active — this holds even if the game window currently has focus. Disable PermaClicker (`F7`) first if you need to change settings.
+
+### Click mode behavior
+
+- **Mining** (default)
+  - Keeps the attack key held so the targeted block is mined continuously (e.g. cobblestone farms).
+- **Mobs & Animals**
+  - Hits the mob or animal in your crosshair once per fully charged attack cooldown, so every hit lands at full strength (including sweep attacks with swords).
+  - After the cooldown is full, PermaClicker waits the configured **attack buffer** (`0..20` ticks, 20 ticks = 1 second) as a safety margin against server lag. Raise it if hits do not land at full strength.
+  - The cooldown adapts automatically to the held weapon and effects such as Haste or Mining Fatigue.
+  - Any mob or animal can be hit (hostile mobs, farm animals, villagers, pets), but never players. Non-mob entities such as armor stands or item frames are ignored.
+  - If no mob or animal is targeted, nothing happens: no blocks are mined and no swings into the air. A mob or animal that walks into an already charged crosshair is hit immediately.
+  - These are full-strength hits, **not** jump critical hits; PermaClicker never jumps for you.
+  - The status overlay shows the active click mode (`Mining` / `Mobs & Animals`).
 
 ### Chat behavior while active
 
@@ -66,6 +84,8 @@ Provider metadata is maintained in `update-sources.properties`.
 | Mod not loading | Ensure `turtle-lib-mod` is installed and versions are compatible. |
 | No update message | Verify update checks are enabled and channel selection is not too strict. |
 | Overlay missing | Check overlay enabled and mode in config screen. |
+| Mobs & Animals hits feel weak | Increase the attack buffer in the config screen (e.g. to `4`) to compensate for server lag. |
+| Mobs & Animals does nothing | Make sure the mob or animal is directly in your crosshair and within reach. Players are never attacked. |
 | Runs while minimized unexpectedly | Verify runtime mode setting in config screen. |
 | `ESC` does not open pause menu | Expected while active in **Background** mode. Switch to **Focused** mode or disable PermaClicker first. |
 | Chat does not open | Expected while PermaClicker is active. Disable it first, then open chat. |

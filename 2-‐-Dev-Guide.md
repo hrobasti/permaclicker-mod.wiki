@@ -1,24 +1,30 @@
+# Developer Guide
+
 This guide targets contributors who build, extend, or review PermaClicker.
 
 ## 1. Repository layout
 
 ```text
-mods/permaclicker-mod/
-├─ common/      # loader-neutral logic, config model/store, facades
+permaclicker-mod/
+├─ common/      # loader-neutral logic, config model/store, facades (no Minecraft classes)
+├─ client/      # shared Minecraft-dependent runtime (executors, accessor mixins), bundled into both loader jars
 ├─ fabric/      # Fabric entrypoint + UI + runtime bindings
 ├─ neoforge/    # NeoForge entrypoint + UI + runtime bindings
+├─ config/      # matrix-targets.json (versions SSOT), mod.properties (mod id/name/group)
+├─ gradle/      # wrapper + shared build scripts (matrix defaults, Java conventions, mod info, TurtleLib dependency)
+├─ settings.gradle, build.gradle, gradlew   # standalone build + repo-level tasks
+├─ version.properties                       # mod version + required TurtleLib version
 ├─ update-sources.properties
 └─ README.md
 ```
 
-PermaClicker depends on `mods/turtle-lib-mod`.
+PermaClicker depends on [TurtleLib](https://github.com/hrobasti/turtle-lib-mod). It compiles against the TurtleLib core jar attached to the TurtleLib GitHub release, whose version is `turtlelib_dependency_version` in `version.properties`. The same value is the minimum TurtleLib version in the mod metadata. Players install TurtleLib as its own mod; PermaClicker jars do not bundle it.
 
 ## 2. Tooling requirements
 
-- JDK depends on target Minecraft/matrix (`java_language_version`)
-- current mapping: Java 25 for `26.1.1`
-- source of truth: `config/matrix-targets.json` (`java` field)
-- use the workspace root wrapper: `./gradlew`
+- A JDK 17+ to start Gradle. The compile toolchain (the `java` value of the selected matrix target, currently Java 25) is detected automatically or downloaded.
+- Source of truth for versions: `config/matrix-targets.json`. Builds without parameters use the first target.
+- Use this repository's own wrapper: `./gradlew`. It is a standalone build.
 
 ## 3. Build and test
 
@@ -26,7 +32,7 @@ Use **test tasks** for normal validation/debugging:
 
 - `./gradlew testPermaClicker`
 
-If you are inside a monorepo workspace with a root orchestrator, equivalent `-p` root commands are still valid.
+To develop PermaClicker and TurtleLib together, clone TurtleLib next to this repository (`../turtle-lib-mod`) and add `-PuseLocalTurtleLib=true`. The build then uses the local TurtleLib sources instead of the release jar. Inside the hrobasti-mods workspace this is the default.
 
 ## 4. Architecture rule (important)
 
@@ -44,10 +50,19 @@ Feature/UI/entrypoint code must not import turtle-lib helpers directly.
 The config model includes:
 
 - runtime toggles (enabled, keybind, overlay, runtime mode)
+- click mode (`ClickMode`: `MINING` / `MOB_ATTACK`) and `attackBufferTicks` (`0..20`, default `2`)
 - safety controls (auto-stop, movement lock)
 - update controls (`updateCheckEnabled`, `UpdateChannel`)
 
-Runtime mode is represented by `runWhenUnfocused` / `runWhenMinimized` flags in config.
+Runtime mode is represented by the `runInBackground` flag in config.
+
+New config fields are additive: missing values in an existing file fall back to their defaults, so no `configVersion` bump is needed.
+
+Mob-attack hit timing lives in the loader-neutral, unit-tested `AttackCadence` (`common`); `MobAttackExecutor` (`client`) only feeds it the crosshair target and attack cooldown and triggers vanilla `startAttack()`.
+
+Private Minecraft members are reached through compile-checked accessor mixins in `client` (`permaclicker.client.mixins.json`, registered by both loaders), never through reflection by name.
+
+Mining advances at most once per client tick: executors stop after the first advancing call, and `MinecraftContinueAttackGuardMixin` skips vanilla's own `continueAttack` for the rest of a tick once PermaClicker already advanced (`MiningTickGuard`). Do not add extra destroy calls per tick; servers flag faster-than-vanilla mining.
 
 ## 6. Runtime UX contract (important)
 
@@ -59,8 +74,8 @@ Current expected interaction behavior (Fabric + NeoForge):
 
 If this behavior changes, update both:
 
-- mixin logic (`*PauseScreenSetScreenMixin`, `*PauseEscKeyMixin`)
-- user-facing docs (`README.md`, `wiki/user-guide.md`)
+- mixin logic (`*ChatOpenBlockMixin`, `*PauseScreenSetScreenMixin`, `*PauseEscKeyMixin`)
+- user-facing docs (`README.md`, the GitHub wiki's User Guide page)
 
 ## 7. Update source metadata pipeline
 
@@ -123,4 +138,4 @@ Where:
 
 For translation file naming, language-code mapping, and contribution workflow, see:
 
-- `wiki/translations.md`
+- the GitHub wiki's Translations page

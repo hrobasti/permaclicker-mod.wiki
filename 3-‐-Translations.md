@@ -1,3 +1,5 @@
+# Translation Files
+
 This page explains how PermaClicker translation files are maintained in the repository.
 
 ## 1. Location and file naming
