@@ -38,35 +38,35 @@ The following list contains common language codes used in contributions.
 
 ### 4.1 Common standard languages
 
-| Language | Minecraft code | Filename |
-| --- | --- | --- |
-| English (US) | `en_us` | `en_us.json` |
-| English (UK) | `en_gb` | `en_gb.json` |
-| German | `de_de` | `de_de.json` |
-| French | `fr_fr` | `fr_fr.json` |
-| Spanish (ES) | `es_es` | `es_es.json` |
-| Spanish (MX) | `es_mx` | `es_mx.json` |
-| Portuguese (BR) | `pt_br` | `pt_br.json` |
-| Italian | `it_it` | `it_it.json` |
-| Dutch | `nl_nl` | `nl_nl.json` |
-| Polish | `pl_pl` | `pl_pl.json` |
-| Czech | `cs_cz` | `cs_cz.json` |
-| Hungarian | `hu_hu` | `hu_hu.json` |
-| Turkish | `tr_tr` | `tr_tr.json` |
-| Russian | `ru_ru` | `ru_ru.json` |
-| Ukrainian | `uk_ua` | `uk_ua.json` |
-| Japanese | `ja_jp` | `ja_jp.json` |
-| Korean | `ko_kr` | `ko_kr.json` |
-| Chinese (Simplified) | `zh_cn` | `zh_cn.json` |
-| Chinese (Traditional) | `zh_tw` | `zh_tw.json` |
+| Language              | Minecraft code | Filename     |
+| --------------------- | -------------- | ------------ |
+| English (US)          | `en_us`        | `en_us.json` |
+| English (UK)          | `en_gb`        | `en_gb.json` |
+| German                | `de_de`        | `de_de.json` |
+| French                | `fr_fr`        | `fr_fr.json` |
+| Spanish (ES)          | `es_es`        | `es_es.json` |
+| Spanish (MX)          | `es_mx`        | `es_mx.json` |
+| Portuguese (BR)       | `pt_br`        | `pt_br.json` |
+| Italian               | `it_it`        | `it_it.json` |
+| Dutch                 | `nl_nl`        | `nl_nl.json` |
+| Polish                | `pl_pl`        | `pl_pl.json` |
+| Czech                 | `cs_cz`        | `cs_cz.json` |
+| Hungarian             | `hu_hu`        | `hu_hu.json` |
+| Turkish               | `tr_tr`        | `tr_tr.json` |
+| Russian               | `ru_ru`        | `ru_ru.json` |
+| Ukrainian             | `uk_ua`        | `uk_ua.json` |
+| Japanese              | `ja_jp`        | `ja_jp.json` |
+| Korean                | `ko_kr`        | `ko_kr.json` |
+| Chinese (Simplified)  | `zh_cn`        | `zh_cn.json` |
+| Chinese (Traditional) | `zh_tw`        | `zh_tw.json` |
 
 ### 4.2 Known special/fun languages
 
-| Language | Minecraft code | Filename |
-| --- | --- | --- |
-| Pirate Speak | `en_pt` | `en_pt.json` |
-| English (Upside Down) | `en_ud` | `en_ud.json` |
-| LOLCAT | `lol_us` | `lol_us.json` |
+| Language              | Minecraft code | Filename      |
+| --------------------- | -------------- | ------------- |
+| Pirate Speak          | `en_pt`        | `en_pt.json`  |
+| English (Upside Down) | `en_ud`        | `en_ud.json`  |
+| LOLCAT                | `lol_us`       | `lol_us.json` |
 
 ## 5. Unusual language codes
 

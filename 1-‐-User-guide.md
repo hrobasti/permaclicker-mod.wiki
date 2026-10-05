@@ -14,8 +14,8 @@ It is not a server plugin and does not require server-side installation.
 - Fabric or NeoForge client environment
 - Java runtime for the current target baseline (Java 25 for `26.3`)
 - both mod files:
-  - `permaclicker`
-  - `turtle-lib-mod` (required dependency)
+    - `permaclicker`
+    - `turtle-lib-mod` (required dependency): PermaClicker 2.0.0 and newer need TurtleLib **2.0.0 or newer**; PermaClicker up to 1.4.0 needs TurtleLib 1.x. Always update both together.
 
 ## 3. Installation
 
@@ -41,25 +41,25 @@ PermaClicker lets you configure:
 ### Runtime mode behavior (current)
 
 - **Focused**
-  - PermaClicker runs only while the game window is actively focused.
-  - Pressing `ESC` while PermaClicker is active stops it and opens the pause menu.
+    - PermaClicker runs only while the game window is actively focused.
+    - Pressing `ESC` while PermaClicker is active stops it and opens the pause menu.
 - **Background**
-  - PermaClicker may continue while unfocused/minimized (depending on config).
-  - While active, pause-opening via `ESC` is blocked to prevent runtime interruption.
-  - Opening PermaClicker's own config screen (`u`) is also blocked while Background mode is active — this holds even if the game window currently has focus. Disable PermaClicker (`F7`) first if you need to change settings.
+    - PermaClicker may continue while unfocused/minimized (depending on config).
+    - While active, pause-opening via `ESC` is blocked to prevent runtime interruption.
+    - Opening PermaClicker's own config screen (`u`) is also blocked while Background mode is active — this holds even if the game window currently has focus. Disable PermaClicker (`F7`) first if you need to change settings.
 
 ### Click mode behavior
 
 - **Mining** (default)
-  - Keeps the attack key held so the targeted block is mined continuously (e.g. cobblestone farms).
+    - Keeps the attack key held so the targeted block is mined continuously (e.g. cobblestone farms).
 - **Mobs & Animals**
-  - Hits the mob or animal in your crosshair once per fully charged attack cooldown, so every hit lands at full strength (including sweep attacks with swords).
-  - After the cooldown is full, PermaClicker waits the configured **attack buffer** (`0..20` ticks, 20 ticks = 1 second) as a safety margin against server lag. Raise it if hits do not land at full strength.
-  - The cooldown adapts automatically to the held weapon and effects such as Haste or Mining Fatigue.
-  - Any mob or animal can be hit (hostile mobs, farm animals, villagers, pets), but never players. Non-mob entities such as armor stands or item frames are ignored.
-  - If no mob or animal is targeted, nothing happens: no blocks are mined and no swings into the air. A mob or animal that walks into an already charged crosshair is hit immediately.
-  - These are full-strength hits, **not** jump critical hits; PermaClicker never jumps for you.
-  - The status overlay shows the active click mode (`Mining` / `Mobs & Animals`).
+    - Hits the mob or animal in your crosshair once per fully charged attack cooldown, so every hit lands at full strength (including sweep attacks with swords).
+    - After the cooldown is full, PermaClicker waits the configured **attack buffer** (`0..20` ticks, 20 ticks = 1 second) as a safety margin against server lag. Raise it if hits do not land at full strength.
+    - The cooldown adapts automatically to the held weapon and effects such as Haste or Mining Fatigue.
+    - Any mob or animal can be hit (hostile mobs, farm animals, villagers, pets), but never players. Non-mob entities such as armor stands or item frames are ignored.
+    - If no mob or animal is targeted, nothing happens: no blocks are mined and no swings into the air. A mob or animal that walks into an already charged crosshair is hit immediately.
+    - These are full-strength hits, **not** jump critical hits; PermaClicker never jumps for you.
+    - The status overlay shows the active click mode (`Mining` / `Mobs & Animals`).
 
 ### Chat behavior while active
 
@@ -79,16 +79,16 @@ Provider metadata is maintained in `update-sources.properties`.
 
 ## 6. Troubleshooting
 
-| Symptom | What to check |
-| --- | --- |
-| Mod not loading | Ensure `turtle-lib-mod` is installed and versions are compatible. |
-| No update message | Verify update checks are enabled and channel selection is not too strict. |
-| Overlay missing | Check overlay enabled and mode in config screen. |
-| Mobs & Animals hits feel weak | Increase the attack buffer in the config screen (e.g. to `4`) to compensate for server lag. |
-| Mobs & Animals does nothing | Make sure the mob or animal is directly in your crosshair and within reach. Players are never attacked. |
-| Runs while minimized unexpectedly | Verify runtime mode setting in config screen. |
-| `ESC` does not open pause menu | Expected while active in **Background** mode. Switch to **Focused** mode or disable PermaClicker first. |
-| Chat does not open | Expected while PermaClicker is active. Disable it first, then open chat. |
+| Symptom                              | What to check                                                                                            |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Mod not loading                      | Ensure `turtle-lib-mod` is installed and versions are compatible.                                        |
+| No update message                    | Verify update checks are enabled and channel selection is not too strict.                                |
+| Overlay missing                      | Check overlay enabled and mode in config screen.                                                         |
+| Mobs & Animals hits feel weak        | Increase the attack buffer in the config screen (e.g. to `4`) to compensate for server lag.              |
+| Mobs & Animals does nothing          | Make sure the mob or animal is directly in your crosshair and within reach. Players are never attacked.  |
+| Runs while minimized unexpectedly    | Verify runtime mode setting in config screen.                                                            |
+| `ESC` does not open pause menu       | Expected while active in **Background** mode. Switch to **Focused** mode or disable PermaClicker first.  |
+| Chat does not open                   | Expected while PermaClicker is active. Disable it first, then open chat.                                 |
 | Modrinth App shows version `Unknown` | Usually happens with manually copied/local JARs; Modrinth-managed installs are identified more reliably. |
 
 ## 7. Safety notice

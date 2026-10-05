@@ -32,6 +32,11 @@ Use **test tasks** for normal validation/debugging:
 
 - `./gradlew testPermaClicker`
 
+Code formatting:
+
+- Java formatting is enforced with Spotless (Eclipse JDT formatter, settings in `config/spotless-eclipse-formatter.properties`). `spotlessCheck` runs with `build`, `testPermaClicker` and `releasePermaClicker` and fails on unformatted code; `./gradlew spotlessApply` fixes it.
+- All text files use LF line endings, only `*.bat` uses CRLF (`.gitattributes`, `.editorconfig`).
+
 To develop PermaClicker and TurtleLib together, clone TurtleLib next to this repository (`../turtle-lib-mod`) and add `-PuseLocalTurtleLib=true`. The build then uses the local TurtleLib sources instead of the release jar. Inside the hrobasti-mods workspace this is the default.
 
 ## 4. Architecture rule (important)
@@ -64,6 +69,22 @@ Private Minecraft members are reached through compile-checked accessor mixins in
 
 Mining advances at most once per client tick: executors stop after the first advancing call, and `MinecraftContinueAttackGuardMixin` skips vanilla's own `continueAttack` for the rest of a tick once PermaClicker already advanced (`MiningTickGuard`). Do not add extra destroy calls per tick; servers flag faster-than-vanilla mining.
 
+### Mixin overview
+
+Loader mixins (one per loader, `*` = `Fabric` / `NeoForge` prefix):
+
+- `*ChatMiningAttackScreenBypassMixin` — `@ModifyArg` on `Minecraft.continueAttack(Z)` in `handleKeybinds`; lets mining continue while chat is open.
+- `*ChatOpenBlockMixin` — cancels `Gui.openChatScreen` / `openChatAndAddText` while the chat-block context is active.
+- `*PauseScreenSetScreenMixin` — intercepts `Minecraft.setScreenAndShow` to block pause/config screens per runtime mode.
+- `*PauseEscKeyMixin` — blocks ESC-opening the pause menu while active (focused mode stops PermaClicker instead).
+
+Shared mixins in `client` (`permaclicker.client.mixins.json`):
+
+- `MinecraftAttackInvoker` / `MultiPlayerGameModeAccessor` — compile-checked access to private attack/destroy members.
+- `MinecraftContinueAttackGuardMixin` — cancels vanilla `continueAttack` for the rest of a tick once PermaClicker's own mining tick already advanced (`MiningTickGuard`). It also stops vanilla's `continueAttack(false)` → `stopDestroyBlock()` from resetting progress while the mouse is not grabbed (background mode).
+
+Key mappings and config screens are wired without reflection: `PermaClickKeyMappings` (`client`) defines both keys and the `permaclicker:permaclicker` category (lang key `key.category.permaclicker.permaclicker`). Fabric registers them via `KeyMapping.Category.register` + `KeyMappingHelper.registerKeyMapping`, NeoForge via `RegisterKeyMappingsEvent.registerCategory` / `register`. The config screens (`PermaClick*ConfigScreen`) are instantiated directly.
+
 ## 6. Runtime UX contract (important)
 
 Current expected interaction behavior (Fabric + NeoForge):
@@ -93,7 +114,7 @@ Before publishing to GitHub/Modrinth/CurseForge:
 
 1. run all relevant `test` tasks
 2. build loader artifacts (clean-first):
-   - `./gradlew releasePermaClicker`
+    - `./gradlew releasePermaClicker`
 3. verify generated jars in `dist` and loader `build/libs` outputs
 4. confirm `common` classes are bundled in PermaClicker loader jars when validating release contents
 5. confirm README and wiki reflect current behavior
@@ -102,6 +123,7 @@ Before publishing to GitHub/Modrinth/CurseForge:
 ## 9. Contribution checklist
 
 - keep code changes loader-safe and minimal
+- run `./gradlew spotlessApply` before committing
 - add/update tests for behavior changes
 - keep user-facing text in docs and locale keys aligned
 
