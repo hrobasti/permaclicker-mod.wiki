@@ -41,27 +41,20 @@ To develop PermaClicker and TurtleLib together, clone TurtleLib next to this rep
 
 ## 4. Architecture rule (important)
 
-Direct turtle-lib usage is restricted to facades in `common`:
-
-- `LocaleFacade`
-- `MessageFacade`
-- `UpdateFacade`
-- `VersionFacade`
-
-Feature/UI/entrypoint code must not import turtle-lib helpers directly.
+TurtleLib is used only through `UpdateFacade` in `common`; feature, UI and entrypoint code never import TurtleLib. Add a facade only when PermaClicker starts using another TurtleLib part. Translations use Minecraft's lang files (`assets/permaclicker/lang/*.json`), not TurtleLib.
 
 ## 5. Config model notes
 
 The config model includes:
 
-- runtime toggles (enabled, keybind, overlay, runtime mode)
+- runtime toggles (enabled, overlay, runtime mode); the hotkeys live in Minecraft's controls (`options.txt`), not in this config
 - click mode (`ClickMode`: `MINING` / `MOB_ATTACK`) and `attackBufferTicks` (`0..20`, default `2`)
 - safety controls (auto-stop, movement lock)
 - update controls (`updateCheckEnabled`, `UpdateChannel`)
 
 Runtime mode is represented by the `runInBackground` flag in config.
 
-New config fields are additive: missing values in an existing file fall back to their defaults, so no `configVersion` bump is needed.
+New config fields are additive: missing values in an existing file fall back to their defaults, so no `configVersion` bump is needed. An unreadable file is moved to `permaclicker.json.broken` and defaults are used; saving writes a temporary file first and then replaces the config.
 
 Mob-attack hit timing lives in the loader-neutral, unit-tested `AttackCadence` (`common`); `MobAttackExecutor` (`client`) only feeds it the crosshair target and attack cooldown and triggers vanilla `startAttack()`.
 
@@ -69,21 +62,20 @@ Private Minecraft members are reached through compile-checked accessor mixins in
 
 Mining advances at most once per client tick: executors stop after the first advancing call, and `MinecraftContinueAttackGuardMixin` skips vanilla's own `continueAttack` for the rest of a tick once PermaClicker already advanced (`MiningTickGuard`). Do not add extra destroy calls per tick; servers flag faster-than-vanilla mining.
 
-### Mixin overview
+### Client structure and mixins
 
-Loader mixins (one per loader, `*` = `Fabric` / `NeoForge` prefix):
+`PermaClickClient` (`client`) is the whole client runtime: config, update check, tick handling, key handling and the context checks the mixins use. The loader modules only call `PermaClickClient.init(...)`, register the two key mappings and forward their tick and disconnect events; the config screen `PermaClickConfigScreen` is shared as well (Fabric via Mod Menu, NeoForge via `IConfigScreenFactory`).
 
-- `*ChatMiningAttackScreenBypassMixin` — `@ModifyArg` on `Minecraft.continueAttack(Z)` in `handleKeybinds`; lets mining continue while chat is open.
-- `*ChatOpenBlockMixin` — cancels `Gui.openChatScreen` / `openChatAndAddText` while the chat-block context is active.
-- `*PauseScreenSetScreenMixin` — intercepts `Minecraft.setScreenAndShow` to block pause/config screens per runtime mode.
-- `*PauseEscKeyMixin` — blocks ESC-opening the pause menu while active (focused mode stops PermaClicker instead).
+All mixins live in `client` (`permaclicker.client.mixins.json`, registered by both loaders):
 
-Shared mixins in `client` (`permaclicker.client.mixins.json`):
-
+- `ChatOpenBlockMixin` — cancels `Gui.openChatScreen` / `openChatAndAddText` while the chat-block context is active.
+- `PauseScreenSetScreenMixin` — intercepts `Minecraft.setScreenAndShow` to block pause/config screens per runtime mode.
+- `PauseEscKeyMixin` — blocks ESC-opening the pause menu while active (focused mode stops PermaClicker instead).
+- `KeyMappingAccessor` — reads the key the attack mapping is bound to, so PermaClicker clicks the player's own binding.
 - `MinecraftAttackInvoker` / `MultiPlayerGameModeAccessor` — compile-checked access to private attack/destroy members.
 - `MinecraftContinueAttackGuardMixin` — cancels vanilla `continueAttack` for the rest of a tick once PermaClicker's own mining tick already advanced (`MiningTickGuard`). It also stops vanilla's `continueAttack(false)` → `stopDestroyBlock()` from resetting progress while the mouse is not grabbed (background mode).
 
-Key mappings and config screens are wired without reflection: `PermaClickKeyMappings` (`client`) defines both keys and the `permaclicker:permaclicker` category (lang key `key.category.permaclicker.permaclicker`). Fabric registers them via `KeyMapping.Category.register` + `KeyMappingHelper.registerKeyMapping`, NeoForge via `RegisterKeyMappingsEvent.registerCategory` / `register`. The config screens (`PermaClick*ConfigScreen`) are instantiated directly.
+Key mappings and config screens are wired without reflection: `PermaClickKeyMappings` (`client`) defines both keys and the `permaclicker:permaclicker` category (lang key `key.category.permaclicker.permaclicker`). Fabric registers them via `KeyMapping.Category.register` + `KeyMappingHelper.registerKeyMapping`, NeoForge via `RegisterKeyMappingsEvent.registerCategory` / `register`. The toggle key is read with `consumeClick()`, so no press is lost while a screen is open. In Mining mode an attack only starts when the crosshair is on a block (`MiningTarget`), and the remembered destroy target is dropped as soon as the crosshair leaves it.
 
 ## 6. Runtime UX contract (important)
 
@@ -95,7 +87,7 @@ Current expected interaction behavior (Fabric + NeoForge):
 
 If this behavior changes, update both:
 
-- mixin logic (`*ChatOpenBlockMixin`, `*PauseScreenSetScreenMixin`, `*PauseEscKeyMixin`)
+- mixin logic (`ChatOpenBlockMixin`, `PauseScreenSetScreenMixin`, `PauseEscKeyMixin`)
 - user-facing docs (`README.md`, the GitHub wiki's User Guide page)
 
 ## 7. Update source metadata pipeline

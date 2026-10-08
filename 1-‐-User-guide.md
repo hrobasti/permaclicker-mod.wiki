@@ -6,7 +6,7 @@ This guide is for **end users** of the PermaClicker client mod.
 
 PermaClicker is a **client-side mod** that can keep mining/click input active while enabled.
 
-It is not a server plugin and does not require server-side installation.
+It is not a server plugin and does not require server-side installation. If it ends up on a dedicated server anyway (for example in a copied modpack), Fabric and NeoForge servers skip it and start normally.
 
 ## 2. Requirements
 
@@ -28,7 +28,7 @@ It is not a server plugin and does not require server-side installation.
 PermaClicker lets you configure:
 
 - enabled state
-- toggle key
+- toggle key and settings key (in Minecraft's controls, section "PermaClicker")
 - overlay enabled / overlay color
 - runtime mode (`Focused` or `Background`)
 - click mode (`Mining` or `Mobs & Animals`)
@@ -52,6 +52,7 @@ PermaClicker lets you configure:
 
 - **Mining** (default)
     - Keeps the attack key held so the targeted block is mined continuously (e.g. cobblestone farms).
+    - Only blocks are attacked: if a mob, animal or player stands in front of the block, nothing happens until it moves away.
 - **Mobs & Animals**
     - Hits the mob or animal in your crosshair once per fully charged attack cooldown, so every hit lands at full strength (including sweep attacks with swords).
     - After the cooldown is full, PermaClicker waits the configured **attack buffer** (`0..20` ticks, 20 ticks = 1 second) as a safety margin against server lag. Raise it if hits do not land at full strength.
@@ -67,15 +68,16 @@ When PermaClicker is enabled, opening chat is intentionally blocked.
 
 If you need chat input, disable PermaClicker first.
 
-## 5. Update behavior
+## 5. Update check & privacy
 
-Update checks can be enabled/disabled and use channels:
+When the game starts, PermaClicker checks once in the background whether a newer version exists, and shows a chat message with links after you join a world. The check is on by default; turn it off with **Update check** in the settings. The channel (**Stable**: releases only, **Beta**: releases and betas, **Alpha**: everything) decides which versions count.
 
-- **Stable**: release-only
-- **Beta**: stable + beta
-- **Alpha**: includes alpha builds
+- **Queried services** (only platforms where PermaClicker is published): `api.modrinth.com` (Modrinth, official API) and `api.cfwidget.com` (CFWidget, an unofficial third-party service that mirrors CurseForge data; it publishes no privacy policy and states that it stores no identifiable information).
+- **Transmitted data:** your IP address (part of every web request), the mod name and version (user agent), the Minecraft version, the loader (Fabric or NeoForge) and the project ID. No account, player or world data.
+- Modrinth's handling of request data: [Modrinth privacy policy](https://modrinth.com/legal/privacy).
+- With Mod Menu installed (Fabric), Mod Menu additionally checks your installed mods on Modrinth; that check is configured in Mod Menu's own settings.
 
-Provider metadata is maintained in `update-sources.properties`.
+Update project IDs are maintained in `update-sources.properties`.
 
 ## 6. Troubleshooting
 
