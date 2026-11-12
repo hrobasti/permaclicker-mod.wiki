@@ -48,7 +48,7 @@ TurtleLib is used only through `UpdateFacade` in `common`; feature, UI and entry
 The config model includes:
 
 - runtime toggles (enabled, overlay, runtime mode); the hotkeys live in Minecraft's controls (`options.txt`), not in this config
-- click mode (`ClickMode`: `MINING` / `MOB_ATTACK`) and `attackBufferTicks` (`0..20`, default `2`)
+- click mode (`ClickMode`: `MINING` / `MOB_ATTACK`), `attackBufferTicks` (`0..20`, default `2`) and `hitArmorStands` (default `true`)
 - safety controls (auto-stop, movement lock)
 - update controls (`updateCheckEnabled`, `UpdateChannel`)
 
@@ -56,7 +56,7 @@ Runtime mode is represented by the `runInBackground` flag in config.
 
 New config fields are additive: missing values in an existing file fall back to their defaults, so no `configVersion` bump is needed. An unreadable file is moved to `permaclicker.json.broken` and defaults are used; saving writes a temporary file first and then replaces the config.
 
-Mob-attack hit timing lives in the loader-neutral, unit-tested `AttackCadence` (`common`); `MobAttackExecutor` (`client`) only feeds it the crosshair target and attack cooldown and triggers vanilla `startAttack()`.
+Mob-attack hit timing lives in the loader-neutral, unit-tested `AttackCadence` (`common`); `MobAttackExecutor` (`client`) only feeds it the crosshair target and attack cooldown and triggers vanilla `startAttack()`. Targets are living `Mob`s and, with `hitArmorStands`, non-marker armor stands outside Creative mode; for armor stands `AttackCadence` enforces `ARMOR_STAND_MIN_HIT_GAP_TICKS` since the previous hit, because vanilla breaks a stand hit twice within 5 ticks.
 
 Private Minecraft members are reached through compile-checked accessor mixins in `client` (`permaclicker.client.mixins.json`, registered by both loaders), never through reflection by name.
 

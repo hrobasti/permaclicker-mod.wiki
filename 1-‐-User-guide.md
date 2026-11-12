@@ -33,6 +33,7 @@ PermaClicker lets you configure:
 - runtime mode (`Focused` or `Background`)
 - click mode (`Mining` or `Mobs & Animals`)
 - attack buffer (`0..20` ticks, default `2`) — only used in `Mobs & Animals` mode
+- hit armor stands (on by default) — only used in `Mobs & Animals` mode
 - auto-stop timer (`0..9999` minutes) — counts down only on successful mining ticks (in `Mobs & Animals` mode: on every active tick, including ticks spent waiting for the cooldown or a target), not wall-clock time. If PermaClicker is currently suppressed (e.g. Focused mode while the window is unfocused), the on-screen countdown freezes instead of continuing to elapse.
 - movement lock while active
 - update check enabled
@@ -57,7 +58,8 @@ PermaClicker lets you configure:
     - Hits the mob or animal in your crosshair once per fully charged attack cooldown, so every hit lands at full strength (including sweep attacks with swords).
     - After the cooldown is full, PermaClicker waits the configured **attack buffer** (`0..20` ticks, 20 ticks = 1 second) as a safety margin against server lag. Raise it if hits do not land at full strength.
     - The cooldown adapts automatically to the held weapon and effects such as Haste or Mining Fatigue.
-    - Any mob or animal can be hit (hostile mobs, farm animals, villagers, pets), but never players. Non-mob entities such as armor stands or item frames are ignored.
+    - Any mob or animal can be hit (hostile mobs, farm animals, villagers, pets), but never players. Other entities such as item frames, boats or minecarts are ignored.
+    - **Hit armor stands** (on by default) also hits armor stands, e.g. the one in a mob farm's killing chamber, whose hit sweeps all mobs around it with a Sweeping Edge sword. PermaClicker leaves at least 10 ticks between two hits on an armor stand, so it only wobbles and never breaks (vanilla breaks it after two hits within 5 ticks). In Creative mode armor stands are never hit, because a single hit would destroy them. Turn the option off to leave decorative armor stands alone.
     - If no mob or animal is targeted, nothing happens: no blocks are mined and no swings into the air. A mob or animal that walks into an already charged crosshair is hit immediately.
     - These are full-strength hits, **not** jump critical hits; PermaClicker never jumps for you.
     - The status overlay shows the active click mode (`Mining` / `Mobs & Animals`).
