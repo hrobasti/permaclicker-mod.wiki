@@ -35,6 +35,7 @@ Use **test tasks** for normal validation/debugging:
 Code formatting:
 
 - Java formatting is enforced with Spotless (Eclipse JDT formatter, settings in `config/spotless-eclipse-formatter.properties`). `spotlessCheck` runs with `build`, `testPermaClicker` and `releasePermaClicker` and fails on unformatted code; `./gradlew spotlessApply` fixes it.
+- Null safety is checked with JSpecify: every package is `@NullMarked` (`package-info.java`), and values that may be null are marked `@Nullable`. `nullCheck` runs the Eclipse compiler with the rules in `config/jdt_null_analysis.prefs` (the same ones VS Code uses) on every source set; it runs with `check`, `build` and `testPermaClicker` and fails on any null warning.
 - All text files use LF line endings, only `*.bat` uses CRLF (`.gitattributes`, `.editorconfig`).
 
 To develop PermaClicker and TurtleLib together, clone TurtleLib next to this repository (`../turtle-lib-mod`) and add `-PuseLocalTurtleLib=true`. The build then uses the local TurtleLib sources instead of the release jar. Inside the hrobasti-mods workspace this is the default.
